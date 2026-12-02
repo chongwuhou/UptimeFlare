@@ -46,7 +46,7 @@ const workerConfig: WorkerConfig = {
       timeout: 10000,
     },
     timeZone: 'Asia/Shanghai',
-    gracePeriod: 5,
+    gracePeriod: 20,
   },
 }
 
