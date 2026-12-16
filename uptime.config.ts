@@ -75,7 +75,7 @@ const workerConfig: WorkerConfig = {
       },
     ],
     timeZone: 'Asia/Shanghai',
-    gracePeriod: 20,
+    gracePeriod: 21,
   },
 }
 
