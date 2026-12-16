@@ -29,42 +29,57 @@ function withTimeout<T>(millis: number, promise: Promise<T>): Promise<T> {
   return Promise.race([promise, timeout])
 }
 
+// 将常见的英文检测错误转换为中文，避免推送正文出现英文。
+function formatNotificationReason(reason: string) {
+  const text = (reason || '').trim()
+
+  if (!text) return '网站检测失败，未提供具体原因'
+
+  const statusCode = text.match(/(?:HTTP(?:\s+status)?|status(?:\s+code)?)\s*[:=]?\s*(\d{3})/i)?.[1]
+    ?? text.match(/\b([45]\d{2})\b/)?.[1]
+
+  if (statusCode) return `服务器返回 ${statusCode} 状态码`
+  if (/timeout|timed\s*out|aborted|abort/i.test(text)) return '请求超时'
+  if (/fetch\s+failed|network|connect|dns|socket/i.test(text)) return '网络连接失败'
+  if (/certificate|tls|ssl/i.test(text)) return '安全证书验证失败'
+  if (/keyword|关键字|关键词/i.test(text)) return '页面未找到预期关键词'
+
+  // 不把无法可靠翻译的原始英文错误直接推送出去。
+  return '网站检测失败，具体原因请查看监控日志'
+}
+
 function formatStatusChangeNotification(
-  monitor: any,
+  monitor: MonitorTarget,
   isUp: boolean,
   timeIncidentStart: number,
   timeNow: number,
   reason: string,
   timeZone: string
 ) {
-  const dateFormatter = new Intl.DateTimeFormat('en-US', {
-    month: 'numeric',
+  const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-    timeZone: timeZone,
+    timeZone,
   })
 
-  let downtimeDuration = Math.round((timeNow - timeIncidentStart) / 60)
+  const downtimeDuration = Math.max(0, Math.round((timeNow - timeIncidentStart) / 60))
   const timeNowFormatted = dateFormatter.format(new Date(timeNow * 1000))
   const timeIncidentStartFormatted = dateFormatter.format(new Date(timeIncidentStart * 1000))
+  const reasonFormatted = formatNotificationReason(reason)
 
   if (isUp) {
-    return `✅ ${monitor.name} is up! \nThe service is up again after being down for ${downtimeDuration} minutes.`
-  } else if (timeNow == timeIncidentStart) {
-    return `🔴 ${
-      monitor.name
-    } is currently down. \nService is unavailable at ${timeNowFormatted}. \nIssue: ${
-      reason || 'unspecified'
-    }`
-  } else {
-    return `🔴 ${
-      monitor.name
-    } is still down. \nService is unavailable since ${timeIncidentStartFormatted} (${downtimeDuration} minutes). \nIssue: ${
-      reason || 'unspecified'
-    }`
+    return `✅ ${monitor.name} 已恢复\n恢复时间：${timeNowFormatted}\n此前持续宕机约 ${downtimeDuration} 分钟。`
   }
+
+  if (timeNow === timeIncidentStart) {
+    return `🔴 ${monitor.name} 已宕机\n检测时间：${timeNowFormatted}\n网站当前无法访问。\n检测结果：${reasonFormatted}`
+  }
+
+  return `🔴 ${monitor.name} 仍处于宕机状态\n开始时间：${timeIncidentStartFormatted}\n已持续宕机约 ${downtimeDuration} 分钟。\n检测结果：${reasonFormatted}`
 }
 
 function templateWebhookPlayload(payload: any, message: string) {
@@ -183,7 +198,7 @@ const formatAndNotify = async (
       timeIncidentStart,
       timeNow,
       reason,
-      workerConfig.notification?.timeZone ?? 'Etc/GMT'
+      workerConfig.notification?.timeZone ?? 'Asia/Shanghai'
     )
     await webhookNotify(workerConfig.notification.webhook, notification)
   } else {
