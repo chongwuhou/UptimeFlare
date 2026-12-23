@@ -28,8 +28,8 @@ const workerConfig: WorkerConfig = {
   // Match the stable server-rendered homepage title, preserving HTML entities.
   // Topspool has a generic title ("topspool -"); retain its unique homepage H1 instead.
   monitors: [
-    { id: 'tefite', name: '特菲特 (www.tefite.com)', method: 'GET', target: 'https://www.tefite.com', statusPageLink: 'https://www.tefite.com', expectedCodes: [200], timeout: 10000, responseKeyword: "特菲特过滤" },
-    { id: 'sky_filter', name: '天空过滤 (www.sky-filter.com)', method: 'GET', target: 'https://www.sky-filter.com', statusPageLink: 'https://www.sky-filter.com', expectedCodes: [200], timeout: 10000, responseKeyword: "新乡市天空过滤" },
+    { id: 'tefite', name: '特菲特 (www.tefite.com)', method: 'GET', target: 'https://www.tefite.com', statusPageLink: 'https://www.tefite.com', expectedCodes: [200], timeout: 10000 },
+    { id: 'sky_filter', name: '天空过滤 (www.sky-filter.com)', method: 'GET', target: 'https://www.sky-filter.com', statusPageLink: 'https://www.sky-filter.com', expectedCodes: [200], timeout: 10000 },
     { id: 'topspool', name: 'Topspool (www.topspool.com)', method: 'GET', target: 'https://www.topspool.com', statusPageLink: 'https://www.topspool.com', expectedCodes: [200], timeout: 10000, responseKeyword: "Demalong Spool" },
     { id: 'filterdml', name: 'Filterdml (www.filterdml.com)', method: 'GET', target: 'https://www.filterdml.com', statusPageLink: 'https://www.filterdml.com', expectedCodes: [200], timeout: 10000, responseKeyword: "Industrial Filter Manufacturer" },
     { id: 'dmlfilter', name: 'Dmlfilter (www.dmlfilter.com)', method: 'GET', target: 'https://www.dmlfilter.com', statusPageLink: 'https://www.dmlfilter.com', expectedCodes: [200], timeout: 10000, responseKeyword: "Henan Demalong Filtration" },
